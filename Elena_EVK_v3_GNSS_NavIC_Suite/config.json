@@ -1,0 +1,10 @@
+{
+  "com_port": "",
+  "baud_rate": 115200,
+  "coordinate_format": "DDM",
+  "theme": "light",
+  "elevation_mask": 0.0,
+  "rotator_enabled": true,
+  "rotator_size_mb": 20,
+  "save_directory": "GNSS_Logs"
+}

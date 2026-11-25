@@ -1,71 +1,86 @@
-# Elena Geo Tech EVK v3 — Integrated GNSS & NavIC Mission Suite (Logger + Evaluator)
+# GNSS Analyzer — Elena EVK v3 Suite
 
-An end-to-end mission engineering suite developed for the **Elena Geo Tech EVK v3** evaluation kit, providing real-time data acquisition, live satellite tracking, multi-constellation isolation, and comprehensive post-run evaluation across 4 international GNSS benchmark pillars.
+An end-to-end mission engineering suite developed for the **Elena Geo Tech EVK v3** evaluation kit (Dual-Frequency NavIC L5 + Multi-GNSS Receiver), featuring real-time data acquisition, live satellite tracking, multi-constellation isolation, and comprehensive post-run evaluation across 4 international GNSS benchmark pillars.
 
 ---
 
-## 🏗️ Architecture Overview
+## 📁 PyCharm Project Directory Structure
 
-```
-gnss_navic_logger/
-├── logger_app.py               # Standalone PyQt6 Data Logger (EVK v3 COM / Replay / Sim)
-├── evaluator_app.py            # Standalone Tkinter Performance Evaluator (4 Pillars Benchmark)
-├── integrated_app.py           # Integrated Mission Suite (Connects Logger directly to Evaluator)
-├── main.py                     # Master CLI / GUI Dispatcher
+```text
+gnss-analyzer/
 ├── core/
-│   ├── nmea_parser.py          # Multi-constellation NMEA 0183 parser ($GP, $GI/$IR, $GL, $GA, $GB)
-│   ├── evaluator.py            # 4-Pillar calculation engine (CEP 50, 2DRMS 95, C/N0, PDOP, TTFF)
-│   ├── plotter.py              # In-place Matplotlib figure generation (ENU, CDF, C/N0, Skyplot)
-│   └── report_generator.py     # HTML & Print-ready CSS report generator
-├── data/
-│   ├── samples/                # Sample NMEA files for testing
-│   ├── plots/                  # Exported publication figures (PNG)
-│   └── reports/                # Generated evaluation reports (HTML)
-└── requirements.txt            # Python dependencies (PyQt6, pandas, matplotlib, numpy, pyserial)
+│   ├── __init__.py
+│   ├── cep_analyzer.py
+│   ├── data_recorder.py
+│   ├── mock_generator.py
+│   ├── nmea_parser.py
+│   ├── serial_worker.py
+│   └── settings_manager.py
+├── gui/
+│   ├── dialogs/
+│   │   └── __init__.py
+│   ├── tabs/
+│   │   ├── __init__.py
+│   │   ├── evaluator_tab.py
+│   │   ├── home_tab.py
+│   │   ├── recorder_tab.py
+│   │   └── settings_tab.py
+│   ├── widgets/
+│   │   ├── __init__.py
+│   │   ├── kpi_card.py
+│   │   ├── sky_plot.py
+│   │   └── snr_plot.py
+│   ├── __init__.py
+│   ├── app.py
+│   └── theme.py
+├── mock_data/
+│   └── sample_elena_evk_navic.nmea
+├── tests/
+│   ├── test_cep_analyzer.py
+│   ├── test_integration_gui.py
+│   ├── test_nmea_parser.py
+│   └── test_recorder.py
+├── config.json
+├── main.py
+├── README.md
+├── reference_ui.jpg
+└── requirements.txt
 ```
 
 ---
 
-## 🚀 How to Run in PyCharm
+## 🏛️ Application Header Tabs
 
-Open the project in **PyCharm**. You have 3 ready-to-run configurations in the top-right toolbar:
-
-1. **`Run Integrated Suite`** *(Recommended)*:
-   - Runs `integrated_app.py`.
-   - Gives you live COM logging, polar skyplot, and SNR bars.
-   - When you click **⏹ Stop Recording** or **🚀 Run 4-Pillars Evaluation**, it immediately benchmarks the recorded data and generates the publication report.
-2. **`Run Logger App`**:
-   - Runs `logger_app.py` independently.
-3. **`Run Evaluator App`**:
-   - Runs `evaluator_app.py` independently with the dark engineering UI, instant validation pop-up, and 4 benchmark tabs.
+The suite features 4 top-level engineering tabs:
+1. **`🏠 Home`**: Real-time acquisition dashboard. Top line has COM port, Baud rate (with manual custom baud entry), **Connect Live ON/OFF Buttons**, Auto-scan `⟳`, Simulator, File Streaming, Light/Dark Mode switch, and Fix badge. Divided into a 4-panel layout below.
+2. **`📈 Evaluator`**: Complete 4-Pillars benchmark engine with two-tier KPI cards, Local ENU & CDF error plots, RF $C/N_0$ vs elevation, PDOP geometry, and 1-click HTML engineering report export.
+3. **`💾 Data Recorder`**: High-speed NMEA recording with **File Rotator (Max file size: 20 MB)**, Part indexing, single switch toggle button, and CSV decimal-degrees exporter.
+4. **`⚙️ Settings`**: Dynamic coordinate display format (**DD**, **DDM**, **DMS**), Elevation mask angle filter ($0^\circ, 5^\circ, 10^\circ, 15^\circ$), theme selection, and receiver specifications.
 
 ---
 
-## 💻 Running via Terminal / Command Prompt
+## 🪟 Home Page 4-Panel Architecture
+
+| Panel | Location | Component & Features |
+| :--- | :--- | :--- |
+| **Panel 1** | **Top-Left** | **Constellation Selector & Satellite Table**: Dropdown for All GNSS, NavIC L5, GPS, GLONASS (Russia), BeiDou, Galileo. Table showing PRN, Health, SNR ($C/N_0$), Azimuth, Elevation. |
+| **Panel 2** | **Bottom-Left** | **Live Raw NMEA Stream Feed**: High-contrast console with live scrolling, pause/resume, clear, and sentence buffer. |
+| **Panel 3** | **Center Column** | **Carrier-to-Noise Density (SNR / $C/N_0$)**: Bar chart per satellite color-coded by constellation with 30 dB-Hz and 40 dB-Hz reference threshold lines. |
+| **Panel 4** | **Right Column** | **Polar Sky View (0 - 360°)**: Polar skyplot with Zenith at center, concentric elevation rings (30°, 60°, 90°), crosshairs, bold white PRN markers, dual time (IST & UTC-0), coordinates, altitude, and PDOP/HDOP/VDOP telemetry. |
+
+*Note: NavIC S-band and SBAS have been completely removed per project instructions.*
+
+---
+
+## 🚀 Running the Application
 
 ```powershell
-# 1. Run the Integrated Mission Suite (Default)
-py main.py
+# 1. Run the Suite (Default)
+python main.py
 
-# 2. Run only the Standalone Logger
-py main.py --logger
-# (or directly: py logger_app.py)
+# 2. Run Headless 4-Pillars Evaluation on any NMEA file
+python main.py --evaluate "mock_data/sample_elena_evk_navic.nmea"
 
-# 3. Run only the Standalone Evaluator
-py main.py --evaluator
-# (or directly: py evaluator_app.py)
-
-# 4. Quick CLI benchmark on any recorded NMEA file
-py main.py --evaluate "data/samples/sample_elena_evk_navic.nmea"
+# 3. Run Built-in Automated Test Suite
+python -m unittest discover tests
 ```
-
----
-
-## 🛰️ The 4 Core Evaluation Pillars
-
-| Pillar | Benchmarks & Attributes Evaluated |
-| :--- | :--- |
-| **1. Positioning Accuracy & Dispersion** | Local ENU ($\Delta E, \Delta N, \Delta U$), CEP 50%, DRMS, 2DRMS (95% Figure of Merit), SEP 3D, Vertical Dispersion ($2\sigma_{up}$), CDF Error Percentiles (50th, 68th, 95th, 99th). |
-| **2. RF Signal Quality & Tracking** | Mean/Peak/Min $C/N_0$ per satellite, $C/N_0$ vs Elevation curve (<15° multipath zone vs high elevation gain), Satellites in Use ($N_{used}$) vs View ($N_{view}$), Frequency Band Separation (NavIC L5/S vs GPS L1/L5). |
-| **3. Satellite Geometry & Constellation Health** | HDOP, VDOP, PDOP (Optimal <2.0 vs Degraded >3.5), Polar Skyplot (NavIC GEO/GSO coverage over India vs GPS orbits). |
-| **4. Fix Reliability & Temporal Attributes** | Fix Availability Ratio (%), Solution Type Breakdown, TTFF (Time to First Fix), Epoch Continuity, Dropped Frames, Rate Jitter ($\pm \sigma_{\Delta t}$). |
